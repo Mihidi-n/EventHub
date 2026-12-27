@@ -1,0 +1,4 @@
+◇ injected env (0) from .env
+PASS real-browser admin send, private attendee live toast and inbox update, organiser excluded
+PASS real-browser mark all read
+PASS admin personal inbox

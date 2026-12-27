@@ -1,0 +1,20 @@
+◇ injected env (0) from .env
+▶ Member 7 real MongoDB / API / Socket.IO integration
+  ✔ 1. authenticated REST access and role restrictions (152.675616ms)
+  ✔ 2. socket rejects invalid and inactive credentials (163.676643ms)
+  ✔ 3. notify persists before private live delivery (215.403516ms)
+  ✔ 4. own inbox only; admin populated recipient; newest first (89.377705ms)
+  ✔ 5. mark one/read all: owner-only and persisted (90.251543ms)
+  ✔ 6. delete own, deny foreign delete, admin delete any and refresh signal (56.885792ms)
+  ✔ 7. announcement validation and all three audiences (105.474177ms)
+  ✔ 8. server restart reconnects; offline notifications recovered from REST (116.125575ms)
+  ✔ 9. inbox maximum 100 with read-all covering older records (197.550511ms)
+✔ Member 7 real MongoDB / API / Socket.IO integration (1674.492126ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3252.030153

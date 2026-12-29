@@ -11,7 +11,7 @@ const { emitToAll } = require('../sockets');
 
 // Tell every browser that is looking at this event that the ticket numbers changed.
 async function broadcast(eventId) {
-  const ticketTypes = await TicketType.find({ event: eventId, isActive: true });
+  const ticketTypes = await TicketType.find({ event: eventId, isActive: true }).sort('createdAt');
   emitToAll('tickets:updated', { eventId: String(eventId), ticketTypes });
 }
 

@@ -12,12 +12,12 @@ export default function TicketPicker({ tickets, bookable, selectedId, quantity, 
   const sel = tickets.find((t) => t._id === selectedId);
   const max = sel ? Math.min(MAX_PER_BOOKING, sel.availableQuantity) : MAX_PER_BOOKING;
 
-  // Live updates (WebSockets) can lower availability while the user is looking at the page
+  // Live updates (WebSockets) can lower availability or remove a switched-off ticket while viewing the page
   useEffect(() => {
-    if (!sel) return;
-    if (sel.availableQuantity === 0) onSelect(null);
+    if (!selectedId) return;
+    if (!sel || sel.availableQuantity === 0) onSelect(null);
     else if (quantity > max) onQuantityChange(max);
-  }, [sel?.availableQuantity]); // eslint-disable-line
+  }, [selectedId, sel?.availableQuantity, Boolean(sel)]); // eslint-disable-line
 
   if (!bookable) return null;
   return (

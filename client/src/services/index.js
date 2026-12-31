@@ -41,6 +41,7 @@ export const eventService = pick(mock.events, {
   setStatus: (id, status) => data(http.patch(`/events/${id}/status`, { status })),
   remove: (id) => data(http.delete(`/events/${id}`)),
   adminList: () => data(http.get('/admin/events')),
+  setFlags: (id, flags) => data(http.patch(`/admin/events/${id}/flags`, flags)),
 });
 
 /* Member 4 - EventCategory */

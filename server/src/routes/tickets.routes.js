@@ -46,6 +46,11 @@ async function assertNameFree(eventId, name, exceptId) {
 
 // Check the body. For create all 3 fields are needed; for update missing fields keep their old value.
 function readBody(body, current = {}) {
+  // reject the wrong kind of value before anything is converted (stops an object becoming the text "[object Object]")
+  if (body.name !== undefined && typeof body.name !== 'string') throw new HttpError(400, 'Ticket name must be text');
+  if (body.description !== undefined && typeof body.description !== 'string') throw new HttpError(400, 'Description must be text');
+  if (body.price === null || body.totalQuantity === null) throw new HttpError(400, 'Price and quantity are required');
+
   const name = String(body.name ?? current.name ?? '').trim();
   const price = body.price === undefined || body.price === '' ? current.price : Number(body.price);
   const totalQuantity = body.totalQuantity === undefined || body.totalQuantity === '' ? current.totalQuantity : Number(body.totalQuantity);
@@ -144,15 +149,21 @@ router.patch('/tickets/:id/active', protect, authorize('organiser'), asyncHandle
 
 /* ---------------- DELETE ---------------- */
 
-// Sold tickets exist -> only switch it off (the bookings still point to it). Nothing sold -> really delete.
+// Any booking at all (even a cancelled one) still points at this ticket -> only switch it off.
+// Nothing was ever booked -> really delete it.
 router.delete('/tickets/:id', protect, authorize('organiser'), asyncHandler(async (req, res) => {
   const { ticket, event } = await loadOwnTicket(req.params.id, req.user);
 
-  // Delete only if still nothing is sold at this exact moment (sold = total - available).
-  const del = await TicketType.deleteOne({ _id: ticket._id, $expr: { $eq: ['$totalQuantity', '$availableQuantity'] } });
-  if (del.deletedCount === 1) {
-    await broadcast(event._id);
-    return res.json({ deleted: true });
+  // A cancelled booking gives its tickets back, so "total == available" alone is NOT proof that nothing was booked.
+  // Look for bookings directly.
+  const hasBookings = await Booking.exists({ ticketType: ticket._id });
+  if (!hasBookings) {
+    // Still double-check at the moment of deleting that nothing is sold (sold = total - available).
+    const del = await TicketType.deleteOne({ _id: ticket._id, $expr: { $eq: ['$totalQuantity', '$availableQuantity'] } });
+    if (del.deletedCount === 1) {
+      await broadcast(event._id);
+      return res.json({ deleted: true });
+    }
   }
   await TicketType.updateOne({ _id: ticket._id }, { isActive: false });
   await broadcast(event._id);

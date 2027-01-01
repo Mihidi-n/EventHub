@@ -69,7 +69,15 @@ export const bookingService = pick(mock.bookings, {
   cancel: (id) => data(http.patch(`/bookings/${id}/cancel`)),
   organiserList: () => data(http.get('/bookings/organiser')),
   adminList: () => data(http.get('/admin/bookings')),
+
+  // New admin booking operations
+  adminSetStatus: (id, status) =>
+    data(http.patch(`/admin/bookings/${id}/status`, { status })),
+
+  adminRemove: (id) =>
+    data(http.delete(`/admin/bookings/${id}`)),
 });
+
 
 /* Member 7 - Notification */
 export const notificationService = pick(mock.notifications, {
